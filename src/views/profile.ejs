@@ -1,0 +1,38 @@
+<%- include('partials/header', { title: title }) %>
+<%- include('partials/navbar') %>
+
+<div class="container">
+
+  <div class="form-card" style="max-width:600px;">
+
+    <h2 style="margin-bottom:20px;">My Profile</h2>
+
+    <div style="margin-bottom:14px;">
+      <strong>Full Name:</strong><br>
+      <span><%= user.name %></span>
+    </div>
+
+    <div style="margin-bottom:14px;">
+      <strong>Email Address:</strong><br>
+      <span><%= user.email %></span>
+    </div>
+
+    <div style="margin-bottom:14px;">
+      <strong>Role:</strong><br>
+      <span><%= user.role %></span>
+    </div>
+
+    <div style="margin-bottom:14px;">
+      <strong>Address:</strong><br>
+      <span><%= user.address %></span>
+    </div>
+
+    <a href="/orders" class="btn btn-primary" style="margin-top:15px; display:inline-block;">
+      View Orders
+    </a>
+
+  </div>
+
+</div>
+
+<%- include('partials/footer') %>

@@ -1,0 +1,45 @@
+<%- include('partials/header', { title: title }) %>
+<%- include('partials/navbar') %>
+
+<div class="container">
+  <div class="form-card">
+
+    <h2>Welcome Back</h2>
+    <p style="margin-bottom:20px; color:#6b7280;">
+      Sign in to access your ShopSafe portal.
+    </p>
+
+    <form method="POST" action="/api/login">
+
+      <input
+        type="email"
+        name="email"
+        class="input"
+        placeholder="Email address"
+        required
+      >
+
+      <input
+        type="password"
+        name="password"
+        class="input"
+        placeholder="Password"
+        required
+      >
+
+      <button class="btn btn-primary" style="width:100%;">
+        Sign In
+      </button>
+
+    </form>
+
+    <p style="margin-top:18px; text-align:center;">
+      <a href="/forgot-password" style="color:#2563eb;">
+        Forgot your password?
+      </a>
+    </p>
+
+  </div>
+</div>
+
+<%- include('partials/footer') %>

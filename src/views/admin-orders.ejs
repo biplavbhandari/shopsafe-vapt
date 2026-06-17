@@ -1,0 +1,41 @@
+<%- include('partials/header', { title: title }) %>
+<%- include('partials/navbar') %>
+
+<div class="container section">
+
+  <h1 style="margin-bottom:10px;">Manage Orders</h1>
+  <p style="color:#6b7280; margin-bottom:30px;">
+    Complete transaction history across all customers.
+  </p>
+
+  <table class="table">
+
+    <thead>
+      <tr>
+        <th>ID</th>
+        <th>Customer ID</th>
+        <th>Item</th>
+        <th>Amount</th>
+        <th>Status</th>
+        <th>Address</th>
+      </tr>
+    </thead>
+
+    <tbody>
+      <% orders.forEach(order => { %>
+        <tr>
+          <td>#<%= order.order_id %></td>
+          <td><%= order.customer_id %></td>
+          <td><%= order.item %></td>
+          <td>$<%= order.amount %></td>
+          <td><%= order.status %></td>
+          <td><%= order.address %></td>
+        </tr>
+      <% }) %>
+    </tbody>
+
+  </table>
+
+</div>
+
+<%- include('partials/footer') %>

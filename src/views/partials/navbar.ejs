@@ -1,0 +1,25 @@
+<header class="navbar">
+  <div class="container nav-wrap">
+
+    <a href="/" class="logo">
+      ShopSafe
+    </a>
+
+    <nav class="nav-links">
+
+      <a href="/">Home</a>
+
+      <% if (!currentUser) { %>
+        <a href="/login">Login</a>
+      <% } %>
+
+      <% if (currentUser) { %>
+        <a href="/dashboard">Dashboard</a>
+        <a href="/orders">Orders</a>
+        <a href="/profile">Profile</a>
+        <a href="/logout" class="btn-small">Logout</a>
+      <% } %>
+
+    </nav>
+  </div>
+</header>

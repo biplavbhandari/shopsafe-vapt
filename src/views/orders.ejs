@@ -1,0 +1,39 @@
+<%- include('partials/header', { title: title }) %>
+<%- include('partials/navbar') %>
+
+<div class="container section">
+
+  <h1 style="margin-bottom:10px;">My Orders</h1>
+  <p style="color:#6b7280; margin-bottom:30px;">
+    View your purchase history and delivery progress.
+  </p>
+
+  <table class="table">
+
+    <thead>
+      <tr>
+        <th>Order ID</th>
+        <th>Item</th>
+        <th>Amount</th>
+        <th>Status</th>
+        <th>Address</th>
+      </tr>
+    </thead>
+
+    <tbody>
+      <% orders.forEach(order => { %>
+        <tr>
+          <td>#<%= order.order_id %></td>
+          <td><%= order.item %></td>
+          <td>$<%= order.amount %></td>
+          <td><%= order.status %></td>
+          <td><%= order.address %></td>
+        </tr>
+      <% }) %>
+    </tbody>
+
+  </table>
+
+</div>
+
+<%- include('partials/footer') %>
