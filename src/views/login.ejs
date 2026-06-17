@@ -4,12 +4,25 @@
 <div class="container">
   <div class="form-card">
 
-    <h2>Welcome Back</h2>
+    <h2>Secure Sign In</h2>
+
     <p style="margin-bottom:20px; color:#6b7280;">
-      Sign in to access your ShopSafe portal.
+      Access your ShopSafe account using
+      authorized credentials.
     </p>
 
-    <form method="POST" action="/api/login">
+    <div
+      id="msg"
+      style="
+        display:none;
+        margin-bottom:15px;
+        padding:12px;
+        border-radius:8px;
+        font-size:14px;
+      ">
+    </div>
+
+    <form id="loginForm">
 
       <input
         type="email"
@@ -27,19 +40,82 @@
         required
       >
 
-      <button class="btn btn-primary" style="width:100%;">
+      <button
+        class="btn btn-primary"
+        style="width:100%;"
+        type="submit">
         Sign In
       </button>
 
     </form>
 
-    <p style="margin-top:18px; text-align:center;">
-      <a href="/forgot-password" style="color:#2563eb;">
+    <p style="
+      margin-top:18px;
+      text-align:center;
+    ">
+      <a
+        href="/forgot-password"
+        style="color:#2563eb;">
         Forgot your password?
       </a>
     </p>
 
+    <p style="
+      margin-top:18px;
+      text-align:center;
+      color:#9ca3af;
+      font-size:13px;
+    ">
+      Login attempts are monitored and
+      rate limited for security.
+    </p>
+
   </div>
 </div>
+
+<script>
+const form = document.getElementById('loginForm');
+const msg = document.getElementById('msg');
+
+form.addEventListener('submit', async (e) => {
+  e.preventDefault();
+
+  const data = new FormData(form);
+
+  const payload = {
+    email: data.get('email'),
+    password: data.get('password')
+  };
+
+  const res = await fetch('/api/login', {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json'
+    },
+    body: JSON.stringify(payload)
+  });
+
+  const result = await res.json();
+
+  if (res.ok) {
+    msg.style.display = 'block';
+    msg.style.background = '#dcfce7';
+    msg.style.color = '#166534';
+    msg.innerText = 'Login successful...';
+
+    setTimeout(() => {
+      window.location.href = result.redirect;
+    }, 700);
+
+  } else {
+
+    msg.style.display = 'block';
+    msg.style.background = '#fee2e2';
+    msg.style.color = '#991b1b';
+    msg.innerText =
+      result.error || 'Login failed';
+  }
+});
+</script>
 
 <%- include('partials/footer') %>

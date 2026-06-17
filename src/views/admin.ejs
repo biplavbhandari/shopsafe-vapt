@@ -4,8 +4,9 @@
 <div class="container section">
 
   <h1 style="margin-bottom:10px;">Admin Dashboard</h1>
+
   <p style="color:#6b7280; margin-bottom:30px;">
-    Welcome back, <%= user.name %>. Platform overview and controls.
+    Welcome back, <%= user.name %>. Authorized administrative session active.
   </p>
 
   <div class="stats">
@@ -36,44 +37,83 @@
 
     <div class="card">
       <h3>User Management</h3>
-      <p>Review customer accounts and roles.</p>
+      <p>
+        Review registered customer accounts,
+        permissions and profile records.
+      </p>
       <br>
-      <a href="/admin/users" class="btn btn-primary">Open Users</a>
+      <a href="/admin/users" class="btn btn-primary">
+        Open Users
+      </a>
     </div>
 
     <div class="card">
       <h3>Order Control</h3>
-      <p>Inspect transactions and delivery states.</p>
+      <p>
+        Monitor purchases, shipment progress
+        and operational status.
+      </p>
       <br>
-      <a href="/admin/orders" class="btn btn-primary">Open Orders</a>
+      <a href="/admin/orders" class="btn btn-primary">
+        Open Orders
+      </a>
     </div>
 
     <div class="card">
-      <h3>Reports</h3>
-      <p>Operational insights and growth metrics.</p>
+      <h3>Data Export</h3>
+      <p>
+        Generate approved CSV reports for
+        internal business analysis.
+      </p>
       <br>
-      <a href="#" class="btn btn-light">Export CSV</a>
+      <a href="/admin/export/users"
+         class="btn btn-primary">
+         Export Users
+      </a>
+
+      <br><br>
+
+      <a href="/admin/export/orders"
+         class="btn btn-light">
+         Export Orders
+      </a>
     </div>
+
     <div class="card">
-  <h3>Data Export</h3>
-  <p>Generate downloadable operational reports.</p>
-  <br>
-  <a href="/admin/export/users" class="btn btn-primary">
-    Export Users
-  </a>
-  <br><br>
-  <a href="/admin/export/orders" class="btn btn-light">
-    Export Orders
-  </a>
-</div>
-<div class="card">
-  <h3>Recovery Access</h3>
-  <p>Create emergency admin recovery account.</p>
-  <br>
-  <a href="/admin/create-backdoor" class="btn btn-primary">
-    Create Admin
-  </a>
-</div>
+      <h3>Security Controls</h3>
+      <p>
+        Role-based access control enabled.
+        Unauthorized users are blocked.
+      </p>
+      <br>
+      <span class="btn btn-light">
+        Protected
+      </span>
+    </div>
+
+    <div class="card">
+      <h3>Password Recovery</h3>
+      <p>
+        Reset requests now use secure tokens
+        with expiration controls.
+      </p>
+      <br>
+      <span class="btn btn-light">
+        Hardened
+      </span>
+    </div>
+
+    <div class="card">
+      <h3>Audit Status</h3>
+      <p>
+        Sensitive references removed from APIs.
+        Access checks enforced server-side.
+      </p>
+      <br>
+      <span class="btn btn-light">
+        Compliant
+      </span>
+    </div>
 
   </div>
 

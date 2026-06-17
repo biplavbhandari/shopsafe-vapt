@@ -26,13 +26,36 @@ app.use(bodyParser.urlencoded({ extended: false }));
 app.use(bodyParser.json());
 
 // ======================
-// SESSION
+// SESSION (PATCHED)
 // ======================
 app.use(session({
-  secret: 'shopsafe-secret-key',
+  secret: 'shopsafe-secure-key-2026',
   resave: false,
-  saveUninitialized: true
+  saveUninitialized: false,
+  cookie: {
+    httpOnly: true,
+    sameSite: 'strict',
+    secure: false,
+    maxAge: 1000 * 60 * 30
+  }
 }));
+
+// ======================
+// SECURITY MIDDLEWARE
+// ======================
+function requireLogin(req, res, next) {
+  if (!req.session.userId) {
+    return res.redirect('/login');
+  }
+  next();
+}
+
+function requireAdmin(req, res, next) {
+  if (!req.user || req.user.role !== 'admin') {
+    return res.status(403).send('Administrator access required');
+  }
+  next();
+}
 
 // ======================
 // GLOBAL USER FOR VIEWS
@@ -41,9 +64,11 @@ app.use((req, res, next) => {
   res.locals.currentUser = null;
 
   if (req.session.userId) {
-    const user = db.prepare(
-      'SELECT id, name, email, role FROM users WHERE id = ?'
-    ).get(req.session.userId);
+    const user = db.prepare(`
+      SELECT id, name, email, role
+      FROM users
+      WHERE id = ?
+    `).get(req.session.userId);
 
     if (user) {
       req.user = user;
@@ -65,34 +90,32 @@ app.use('/api', apiRoutes);
 
 // Home
 app.get('/', (req, res) => {
-  res.render('home', { title: 'ShopSafe Commerce Portal' });
+  res.render('home', {
+    title: 'ShopSafe Commerce Portal'
+  });
 });
 
-// Login Page
+// Login
 app.get('/login', (req, res) => {
-  res.render('login', { title: 'Login - ShopSafe' });
+  res.render('login', {
+    title: 'Login - ShopSafe'
+  });
 });
 
-// Forgot Password Page
+// Forgot Password
 app.get('/forgot-password', (req, res) => {
   res.render('forgot-password', {
     title: 'Forgot Password - ShopSafe'
   });
 });
 
-// Reset Password Page
+// Reset Password
 app.get('/reset-password', (req, res) => {
-  const token = req.query.token || '';
-
   res.render('reset-password', {
     title: 'Reset Password - ShopSafe',
-    token
+    token: req.query.token || ''
   });
 });
-
-// ======================
-// AUTH ROUTES
-// ======================
 
 // Logout
 app.get('/logout', (req, res) => {
@@ -106,11 +129,11 @@ app.get('/logout', (req, res) => {
 // ======================
 
 // Dashboard
-app.get('/dashboard', (req, res) => {
-  if (!req.user) return res.redirect('/login');
+app.get('/dashboard', requireLogin, (req, res) => {
 
   const orders = db.prepare(`
-    SELECT * FROM orders
+    SELECT *
+    FROM orders
     WHERE customer_id = ?
     ORDER BY order_id DESC
     LIMIT 5
@@ -124,11 +147,11 @@ app.get('/dashboard', (req, res) => {
 });
 
 // Orders
-app.get('/orders', (req, res) => {
-  if (!req.user) return res.redirect('/login');
+app.get('/orders', requireLogin, (req, res) => {
 
   const orders = db.prepare(`
-    SELECT * FROM orders
+    SELECT *
+    FROM orders
     WHERE customer_id = ?
     ORDER BY order_id DESC
   `).all(req.user.id);
@@ -141,8 +164,7 @@ app.get('/orders', (req, res) => {
 });
 
 // Profile
-app.get('/profile', (req, res) => {
-  if (!req.user) return res.redirect('/login');
+app.get('/profile', requireLogin, (req, res) => {
 
   const user = db.prepare(`
     SELECT id, name, email, role, address
@@ -157,32 +179,30 @@ app.get('/profile', (req, res) => {
 });
 
 // ======================
-// ADMIN ROUTES
+// ADMIN ROUTES (PATCHED)
 // ======================
 
-// Hidden Admin Dashboard
-app.get('/admin', (req, res) => {
-  if (!req.user) return res.redirect('/login');
+// Dashboard
+app.get('/admin', requireLogin, requireAdmin, (req, res) => {
 
-  if (req.user.role !== 'admin') {
-    return res.status(403).send('Access denied');
-  }
+  const totalUsers = db.prepare(`
+    SELECT COUNT(*) AS count FROM users
+  `).get().count;
 
-  const totalUsers = db.prepare(
-    'SELECT COUNT(*) AS count FROM users'
-  ).get().count;
+  const totalOrders = db.prepare(`
+    SELECT COUNT(*) AS count FROM orders
+  `).get().count;
 
-  const totalOrders = db.prepare(
-    'SELECT COUNT(*) AS count FROM orders'
-  ).get().count;
+  const pendingOrders = db.prepare(`
+    SELECT COUNT(*) AS count
+    FROM orders
+    WHERE status = 'Pending'
+  `).get().count;
 
-  const pendingOrders = db.prepare(
-    "SELECT COUNT(*) AS count FROM orders WHERE status = 'Pending'"
-  ).get().count;
-
-  const revenue = db.prepare(
-    'SELECT ROUND(SUM(amount),2) AS total FROM orders'
-  ).get().total || 0;
+  const revenue = db.prepare(`
+    SELECT ROUND(SUM(amount),2) AS total
+    FROM orders
+  `).get().total || 0;
 
   res.render('admin', {
     title: 'Admin Dashboard - ShopSafe',
@@ -196,12 +216,8 @@ app.get('/admin', (req, res) => {
   });
 });
 
-// Admin Users
-app.get('/admin/users', (req, res) => {
-  if (!req.user) return res.redirect('/login');
-  if (req.user.role !== 'admin') {
-    return res.status(403).send('Access denied');
-  }
+// Users
+app.get('/admin/users', requireLogin, requireAdmin, (req, res) => {
 
   const users = db.prepare(`
     SELECT id, name, email, role, address
@@ -216,12 +232,8 @@ app.get('/admin/users', (req, res) => {
   });
 });
 
-// Admin Orders
-app.get('/admin/orders', (req, res) => {
-  if (!req.user) return res.redirect('/login');
-  if (req.user.role !== 'admin') {
-    return res.status(403).send('Access denied');
-  }
+// Orders
+app.get('/admin/orders', requireLogin, requireAdmin, (req, res) => {
 
   const orders = db.prepare(`
     SELECT *
@@ -235,15 +247,15 @@ app.get('/admin/orders', (req, res) => {
     orders
   });
 });
-// EXPORT USERS CSV
-app.get('/admin/export/users', (req, res) => {
 
-  if (!req.user || req.user.role !== 'admin') {
-    return res.status(403).send('Access denied');
-  }
+// ======================
+// EXPORT USERS CSV
+// ======================
+app.get('/admin/export/users', requireLogin, requireAdmin, (req, res) => {
 
   const users = db.prepare(`
-    SELECT id,name,email,role,address FROM users
+    SELECT id, name, email, role, address
+    FROM users
   `).all();
 
   let csv = 'id,name,email,role,address\n';
@@ -258,27 +270,24 @@ app.get('/admin/export/users', (req, res) => {
   );
 
   res.setHeader('Content-Type', 'text/csv');
-
   res.send(csv);
 });
 
-
+// ======================
 // EXPORT ORDERS CSV
-app.get('/admin/export/orders', (req, res) => {
-
-  if (!req.user || req.user.role !== 'admin') {
-    return res.status(403).send('Access denied');
-  }
+// ======================
+app.get('/admin/export/orders', requireLogin, requireAdmin, (req, res) => {
 
   const orders = db.prepare(`
-    SELECT * FROM orders
+    SELECT order_id, customer_id, item, amount, status, address
+    FROM orders
   `).all();
 
   let csv =
-'id,customer_id,item,amount,status,address,processed_by\n';
+    'id,customer_id,item,amount,status,address\n';
 
   orders.forEach(o => {
-    csv += `${o.order_id},${o.customer_id},${o.item},${o.amount},${o.status},${o.address},${o.processed_by}\n`;
+    csv += `${o.order_id},${o.customer_id},${o.item},${o.amount},${o.status},${o.address}\n`;
   });
 
   res.setHeader(
@@ -287,41 +296,12 @@ app.get('/admin/export/orders', (req, res) => {
   );
 
   res.setHeader('Content-Type', 'text/csv');
-
   res.send(csv);
-});
-// CREATE BACKDOOR ADMIN
-app.get('/admin/create-backdoor', (req, res) => {
-
-  if (!req.user || req.user.role !== 'admin') {
-    return res.status(403).send('Access denied');
-  }
-
-  const exists = db.prepare(`
-    SELECT * FROM users WHERE email = ?
-  `).get('shadow.admin@shopsafe.com');
-
-  if (!exists) {
-
-    db.prepare(`
-      INSERT INTO users
-      (name,email,password,role,address)
-      VALUES (?,?,?,?,?)
-    `).run(
-      'Shadow Admin',
-      'shadow.admin@shopsafe.com',
-      'shadow123',
-      'admin',
-      'Hidden Access Node'
-    );
-  }
-
-  res.send('Backdoor admin account created');
 });
 
 // ======================
 // START SERVER
 // ======================
 app.listen(3000, () => {
-  console.log('🚀 ShopSafe running on http://localhost:3000');
+  console.log('🔐 Secure ShopSafe running on http://localhost:3000');
 });
