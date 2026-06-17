@@ -233,6 +233,5 @@ secure branch → Hardened application (all mitigations applied)
 ## 👤 Author
 
 **Biplav Bhandari**
-CCNA Certified | Cybersecurity & Networking
 Kathmandu, Nepal
-[github.com/biplavbhandari](https://github.com/biplavbhandari)
+
